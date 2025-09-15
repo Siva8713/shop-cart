@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// NextAuth built-in models
+model User {
+  id       String    @id @default(cuid())
+  email    String?   @unique
+  name     String?
+  password String?
+  role     String? // "customer" | "retailer"
+  accounts Account[]
+  sessions Session[]
+
+  customer Customer?
+  retailer Retailer?
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Customer {
+  id       String @id @default(cuid())
+  email    String @unique
+  password String
+  name     String
+  role     String @default("customer")
+  userId   String @unique
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Retailer {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  password  String
+  name      String
+  storeName String
+  role      String    @default("retailer")
+  userId    String    @unique
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  products  Product[]
+}
+
+// Retailer Products
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  price       Float
+  retailer    Retailer @relation(fields: [retailerId], references: [id])
+  retailerId  String
+}

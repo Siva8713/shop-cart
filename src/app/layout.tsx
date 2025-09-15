@@ -1,14 +1,21 @@
-import * as React from "react";
-import { AppRouterCacheProvider } from "@mui/material-nextjs/v13-appRouter";
-import MuiThemeProvider from "../app/components/MuiThemeProvider"; // Import your custom theme provider
+// app/layout.tsx
+import "./globals.css";
+import RootClient from "./RootClient";
 
-export default function RootLayout(props: { children: React.ReactNode }) {
+export const metadata = {
+  title: "Next.js E-commerce App",
+  description: "Full-featured e-commerce app with categories and cart",
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
       <body>
-        <AppRouterCacheProvider options={{ enableCssLayer: true }}>
-          <MuiThemeProvider>{props.children}</MuiThemeProvider>
-        </AppRouterCacheProvider>
+        <RootClient>{children}</RootClient>
       </body>
     </html>
   );
